@@ -16,6 +16,13 @@ const photos = [
     ['mini-front', 'Painted BMW roundel on a green model car', 'In miniature', '50% 40%'],
     ['mini-side', 'Side profile of the hand-painted green model', 'Miniature profile', '50% 27%'],
     ['mini-rear', 'Painted tail lights and M badge on the model', 'Miniature tail lights', '50% 60%'],
+    ['pump-lights', 'Front view of the 325i beside a fuel pump at night', 'Midnight fill-up', '50% 68%'],
+    ['fern-road', 'BMW facing the camera between rows of ferns', 'Forest lane', '50% 92%'],
+    ['sunny-bend', 'Rear view of the 325i on a sunny wooded bend', 'Summer turnout', '50% 77%'],
+    ['brake-lights', 'Red brake lights glowing on a shaded gravel road', 'In the shade', '50% 97%'],
+    ['red-canopy', 'BMW under the red edge of a gas station canopy', 'Under the lights', '50% 78%'],
+    ['forest-curve', 'Rear three-quarter view of the E90 on a forest curve', 'Gravel bend', '50% 99%'],
+    ['coast-view', 'Rear of the BMW with water visible through the trees', 'Coastal overlook', '50% 72%'],
 ];
 const miles = (n: number) => n.toLocaleString('en-US');
 type Props = {
@@ -207,7 +214,7 @@ export default function Showcase({ owner, vehicle, records, onSave, failed }: Pr
                 <button className="close" aria-label="Close gallery" onClick={() => gallery.current?.close()}>
                     <X />
                 </button>
-                <div role="img" aria-label={alt} style={{ backgroundImage: 'url(' + source + ')' }} />
+                <div role="img" aria-label={alt} style={{ backgroundImage: 'url(' + source + ')', backgroundPositionY: focus }} />
                 <footer>
                     {title}
                     {controls()}
