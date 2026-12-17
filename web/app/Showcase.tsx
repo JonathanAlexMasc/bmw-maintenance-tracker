@@ -6,6 +6,16 @@ const photos = [
     ['forest', 'Metallic green 325i on a wooded road', 'Under the canopy'],
     ['night', 'Front of the E90 under the parking lot lights', 'After hours'],
     ['cockpit', 'BMW steering wheel and analog gauges', 'Behind the wheel'],
+    ['garage-side', 'Passenger side of the green 325i in a garage', 'Side profile', '50% 60%'],
+    ['rain-angle', 'Rear three-quarter view with rain on the paint', 'Rain on metallic green', '50% 56%'],
+    ['rain-front', 'The 325i facing the camera in the rain', 'Head on', '50% 66%'],
+    ['rain-grille', 'Raindrops on the hood above the kidney grilles', 'Grille detail', '50% 70%'],
+    ['rain-rear', 'Rear of the 325i on wet pavement', 'After the rain', '50% 63%'],
+    ['garage-rear', 'Rear view of the parked sedan in the garage', 'Back in the garage', '50% 65%'],
+    ['garage-detail', 'Close view of the trunk badge and tail lights', '325i badge', '50% 55%'],
+    ['mini-front', 'Painted BMW roundel on a green model car', 'In miniature', '50% 40%'],
+    ['mini-side', 'Side profile of the hand-painted green model', 'Miniature profile', '50% 27%'],
+    ['mini-rear', 'Painted tail lights and M badge on the model', 'Miniature tail lights', '50% 60%'],
 ];
 const miles = (n: number) => n.toLocaleString('en-US');
 type Props = {
@@ -22,24 +32,27 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
     const [busy, setBusy] = useState(false);
     const editor = useRef<HTMLDialogElement>(null);
     const gallery = useRef<HTMLDialogElement>(null);
-    const [file, alt, title] = photos[index];
+    const [file, alt, title, backgroundPosition] = photos[index];
     const previous = vehicle.currentMileage;
     const invalid = value !== '' && (!/^\d{1,7}$/.test(value) || Number(value) <= previous);
     const readings = records
         .filter((r) => r.id.startsWith('odometer:'))
         .sort((a, b) => b.id.localeCompare(a.id));
     const source = '/e90/' + file + '.webp';
+    function movePhoto(step: number) {
+        select((current) => (current + step + photos.length) % photos.length);
+    }
     function controls() {
         return (
             <div className="controls">
                 <button
                     aria-label="Previous photo"
-                    onClick={() => select((index + photos.length - 1) % photos.length)}
+                    onClick={() => movePhoto(-1)}
                 >
                     <ArrowLeft />
                 </button>
-                <span aria-live="polite">0{index + 1} / 03</span>
-                <button aria-label="Next photo" onClick={() => select((index + 1) % photos.length)}>
+                <span aria-live="polite">{String(index + 1).padStart(2, '0')} / {photos.length}</span>
+                <button aria-label="Next photo" onClick={() => movePhoto(1)}>
                     <ArrowRight />
                 </button>
             </div>
@@ -88,7 +101,7 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
                     className={'scene ' + file}
                     role="img"
                     aria-label={alt}
-                    style={{ backgroundImage: 'url(' + source + ')' }}
+                    style={{ backgroundPosition, backgroundImage: 'url(' + source + ')' }}
                 />
                 <div className="intro">
                     <div className="tag">2006 BMW &nbsp; / &nbsp; 3 SERIES</div>
@@ -162,8 +175,8 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
                 className="viewer"
                 aria-label="Car photos"
                 onKeyDown={(e) => {
-                    if (e.key === 'ArrowLeft') select((index + 2) % 3);
-                    if (e.key === 'ArrowRight') select((index + 1) % 3);
+                    if (e.key === 'ArrowLeft') movePhoto(-1);
+                    if (e.key === 'ArrowRight') movePhoto(1);
                 }}
             >
                 <button className="close" aria-label="Close gallery" onClick={() => gallery.current?.close()}>
