@@ -214,7 +214,7 @@ export default function Showcase({ owner, vehicle, records, onSave, failed }: Pr
                 <button className="close" aria-label="Close gallery" onClick={() => gallery.current?.close()}>
                     <X />
                 </button>
-                <div role="img" aria-label={alt} style={{ backgroundImage: 'url(' + source + ')', backgroundPositionY: focus }} />
+                <div role="img" aria-label={alt} style={{ backgroundImage: 'url(' + source + ')' }} />
                 <footer>
                     {title}
                     {controls()}
