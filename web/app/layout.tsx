@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-    title: 'BMW Maintenance Tracker',
-    description: 'Track your vehicle maintenance with ease',
+    title: 'E90 Garage | BMW 325i',
+    description: '2006 BMW 325i · Mileage, maintenance and service history',
 };
 
 export default function RootLayout({
@@ -17,3 +17,4 @@ export default function RootLayout({
         </html>
     );
 }
+

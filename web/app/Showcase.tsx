@@ -1,0 +1,239 @@
+'use client';
+import { useState, useRef, FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, Gauge, Pencil, X, Cog, GitFork, Maximize2 } from 'lucide-react';
+import type { Vehicle, ServiceRecord } from '@/lib/maintenance';
+const photos = [
+    ['forest', 'Metallic green 325i on a wooded road', 'Under the canopy'],
+    ['night', 'Front of the E90 under the parking lot lights', 'After hours'],
+    ['cockpit', 'BMW steering wheel and analog gauges', 'Behind the wheel'],
+];
+const miles = (n: number) => n.toLocaleString('en-US');
+type Props = {
+    vehicle: Vehicle;
+    records: ServiceRecord[];
+    onSave: (record: ServiceRecord) => void;
+    failed: boolean;
+};
+
+export default function Showcase({ vehicle, records, onSave, failed }: Props) {
+    const [index, select] = useState(0);
+    const [value, change] = useState('');
+    const [error, report] = useState('');
+    const [busy, setBusy] = useState(false);
+    const editor = useRef<HTMLDialogElement>(null);
+    const gallery = useRef<HTMLDialogElement>(null);
+    const [file, alt, title] = photos[index];
+    const previous = vehicle.currentMileage;
+    const invalid = value !== '' && (!/^\d{1,7}$/.test(value) || Number(value) <= previous);
+    const readings = records
+        .filter((r) => r.id.startsWith('odometer:'))
+        .sort((a, b) => b.id.localeCompare(a.id));
+    const source = '/e90/' + file + '.webp';
+    function controls() {
+        return (
+            <div className="controls">
+                <button
+                    aria-label="Previous photo"
+                    onClick={() => select((index + photos.length - 1) % photos.length)}
+                >
+                    <ArrowLeft />
+                </button>
+                <span aria-live="polite">0{index + 1} / 03</span>
+                <button aria-label="Next photo" onClick={() => select((index + 1) % photos.length)}>
+                    <ArrowRight />
+                </button>
+            </div>
+        );
+    }
+    async function save(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (invalid || busy || !value) return;
+        const form = event.currentTarget;
+        const key = new FormData(form).get('key');
+        setBusy(true);
+        report('');
+        try {
+            const res = await fetch('/api/v1/garage', {
+                method: 'PATCH',
+                headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vin: vehicle.vin, previous, mileage: Number(value) }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                report(data.error);
+                return;
+            }
+            onSave(data.record);
+            editor.current?.close();
+        } catch {
+            report('Connection interrupted. Refresh to verify the reading.');
+        } finally {
+            setBusy(false);
+        }
+    }
+    return (
+        <>
+            <header>
+                <nav>
+                    <a className="brand" href="#garage">
+                        <i />
+                        E90 Garage
+                    </a>
+                    <a href="#plan">Maintenance</a>
+                    <a href="#history">History</a>
+                </nav>
+            </header>
+            <section className="hero">
+                <div
+                    className={'scene ' + file}
+                    role="img"
+                    aria-label={alt}
+                    style={{ backgroundImage: 'url(' + source + ')' }}
+                />
+                <div className="intro">
+                    <div className="tag">2006 BMW &nbsp; / &nbsp; 3 SERIES</div>
+                    <h1>
+                        325<em>i</em>
+                    </h1>
+                    <div className="paint">
+                        <b />
+                        Metallic Green <span>·</span> E90 Sedan
+                    </div>
+                    <div className="odo">
+                        <Gauge />
+                        {vehicle.vin ? miles(previous) : '—'} <small>mi</small>
+                    </div>
+                    {vehicle.vin ? (
+                        <button className="accent" onClick={() => editor.current?.showModal()}>
+                            <Pencil size={16} /> Update mileage
+                        </button>
+                    ) : failed ? (
+                        <button onClick={() => location.reload()}>Retry loading garage</button>
+                    ) : (
+                        <span>Loading garage…</span>
+                    )}
+                </div>
+                <div className="gallery-bar">
+                    <button aria-label="Expand photo" onClick={() => gallery.current?.showModal()}>
+                        <Maximize2 size={18} />
+                    </button>
+                    {controls()}
+                </div>
+            </section>
+            <section className="specs">
+                <div>
+                    <Cog />
+                    <span>
+                        Engine<strong>N52 inline-six</strong>
+                    </span>
+                </div>
+                <div>
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M5 5v22M16 5v22M27 5v22M5 16h22" />
+                        {[5, 16, 27].map((x) => (
+                            <g key={x}>
+                                <circle cx={x} cy="5" r="2" />
+                                <circle cx={x} cy="27" r="2" />
+                            </g>
+                        ))}
+                    </svg>
+                    <span>
+                        Gearbox<strong>6-speed manual</strong>
+                    </span>
+                </div>
+                <div>
+                    <GitFork />
+                    <span>
+                        Drivetrain<strong>Rear-wheel drive</strong>
+                    </span>
+                </div>
+                <div>
+                    <Gauge />
+                    <span>
+                        Displacement
+                        <strong>
+                            3.0 L <small>· Naturally aspirated</small>
+                        </strong>
+                    </span>
+                </div>
+            </section>
+            <dialog
+                ref={gallery}
+                className="viewer"
+                aria-label="Car photos"
+                onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft') select((index + 2) % 3);
+                    if (e.key === 'ArrowRight') select((index + 1) % 3);
+                }}
+            >
+                <button className="close" aria-label="Close gallery" onClick={() => gallery.current?.close()}>
+                    <X />
+                </button>
+                <div role="img" aria-label={alt} style={{ backgroundImage: 'url(' + source + ')' }} />
+                <footer>
+                    {title}
+                    {controls()}
+                </footer>
+            </dialog>
+            <dialog
+                ref={editor}
+                aria-label="Update mileage"
+                onCancel={(e) => {
+                    if (busy) e.preventDefault();
+                }}
+                onClose={() => {
+                    editor.current?.querySelector('form')?.reset();
+                    change('');
+                    report('');
+                }}
+            >
+                <button
+                    className="close"
+                    disabled={busy}
+                    aria-label="Close"
+                    onClick={() => editor.current?.close()}
+                >
+                    <X />
+                </button>
+                <h2>Update mileage</h2>
+                <p>
+                    {miles(previous)} mi · {vehicle.currentMileageSource}
+                </p>
+                <form onSubmit={save}>
+                    <label>
+                        New odometer reading (mi)
+                        <input
+                            required
+                            inputMode="numeric"
+                            maxLength={9}
+                            value={value}
+                            onChange={(e) => change(e.target.value.replace(/,/g, ''))}
+                        />
+                    </label>
+                    {invalid && (
+                        <p role="alert">Enter whole miles above {miles(previous)} (up to 7 digits).</p>
+                    )}
+                    <label>
+                        Owner key
+                        <input type="password" name="key" autoComplete="current-password" required />
+                    </label>
+                    {error && <p role="alert">{error}</p>}
+                    <button className="accent" disabled={invalid || busy || !value}>
+                        {busy ? 'Saving…' : 'Save reading'}
+                    </button>
+                </form>
+                <h3>Mileage history</h3>
+                {readings.length ? (
+                    readings.map((r) => (
+                        <footer key={r.id}>
+                            {new Date(r.id.slice(9)).toLocaleString('en-US')}
+                            <strong>{miles(r.mileage!)} mi</strong>
+                        </footer>
+                    ))
+                ) : (
+                    <p>No owner updates yet.</p>
+                )}
+            </dialog>
+        </>
+    );
+}
