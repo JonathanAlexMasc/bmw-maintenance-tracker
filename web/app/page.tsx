@@ -4,13 +4,13 @@ import {
     Activity,
     AlertTriangle,
     CalendarClock,
-    Car,
     CheckCircle2,
     ClipboardList,
     Gauge,
     Plus,
     Wrench,
 } from 'lucide-react';
+import Showcase from './Showcase';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import type { MaintenanceItem, ServiceRecord, Vehicle } from '@/lib/maintenance';
 
@@ -99,6 +99,7 @@ export default function Home() {
     const [estimatedCost, setEstimatedCost] = useState('');
     const [filter, setFilter] = useState<'all' | Priority>('all');
 
+    const [failed, setFailed] = useState(false);
     const currentMileage = garageVehicle.currentMileage;
 
     useEffect(() => {
@@ -107,6 +108,7 @@ export default function Home() {
                 const response = await fetch('/api/v1/garage');
 
                 if (!response.ok) {
+                    setFailed(true);
                     return;
                 }
 
@@ -115,7 +117,7 @@ export default function Home() {
                 setItems(data.maintenanceItems);
                 setRecords(data.serviceRecords);
             } catch {
-                // The bundled seed data keeps the app usable before a database is connected.
+                setFailed(true);
             }
         }
 
@@ -141,7 +143,9 @@ export default function Home() {
     const overdueCount = items.filter((item) => getPriority(item, currentMileage) === 'overdue').length;
     const dueSoonCount = items.filter((item) => getPriority(item, currentMileage) === 'due-soon').length;
     const nextItem = items.length > 0 ? [...items].sort((a, b) => a.dueMileage - b.dueMileage)[0] : null;
-    const latestRecords = [...records].sort((a, b) => b.date.localeCompare(a.date));
+    const latestRecords = records
+        .filter((r) => !r.id.startsWith('odometer:'))
+        .sort((a, b) => b.date.localeCompare(a.date));
     const forecastCost = items
         .filter((item) => item.dueMileage - currentMileage <= 5000)
         .reduce((total, item) => total + item.estimatedCost, 0);
@@ -210,9 +214,9 @@ export default function Home() {
             existingItems.map((existingItem) =>
                 existingItem.id === item.id
                     ? {
-                        ...existingItem,
-                        ...updates,
-                    }
+                          ...existingItem,
+                          ...updates,
+                      }
                     : existingItem,
             ),
         );
@@ -230,9 +234,7 @@ export default function Home() {
 
             const savedItem = (await response.json()) as MaintenanceItem;
             setItems((existingItems) =>
-                existingItems.map((existingItem) =>
-                    existingItem.id === item.id ? savedItem : existingItem,
-                ),
+                existingItems.map((existingItem) => (existingItem.id === item.id ? savedItem : existingItem)),
             );
         } catch {
             // Keep the optimistic local update if the database/API is not reachable.
@@ -240,211 +242,210 @@ export default function Home() {
     }
 
     return (
-        <main className="app-shell">
-            <section className="hero">
-                <div className="hero-copy">
-                    <div className="eyebrow">
-                        <Car size={18} />
-                        BMW garage
+        <main id="garage">
+            <Showcase
+                vehicle={garageVehicle}
+                records={records}
+                failed={failed}
+                onSave={(record) => {
+                    setGarageVehicle({
+                        ...garageVehicle,
+                        currentMileage: record.mileage!,
+                        currentMileageSource: record.source,
+                    });
+                    setRecords((prev) => [record, ...prev]);
+                }}
+            />
+            {garageVehicle.vin && (
+                <>
+                    <div id="plan" className="section-title">
+                        <h2>Maintenance</h2>
+                        <a href="#quick">
+                            <Plus size={17} /> Add item
+                        </a>
                     </div>
-                    <h1>{garageVehicle.year} BMW {garageVehicle.model}</h1>
-                    <p>
-                        Maintenance plan and service history for your {garageVehicle.series}, built from
-                        your CARFAX report, recent Downtown Automotive records, and researched
-                        service intervals.
-                    </p>
-                </div>
-                <div className="vehicle-card" aria-label="Vehicle summary">
-                    <div>
-                        <span>{garageVehicle.engine} · {garageVehicle.drive}</span>
-                        <strong>{formatMileage(currentMileage)} mi</strong>
-                        <small>{garageVehicle.vin}</small>
-                    </div>
-                    <div className="vehicle-visual">
-                        <div className="car-roof" />
-                        <div className="car-body" />
-                        <div className="wheel left" />
-                        <div className="wheel right" />
-                    </div>
-                </div>
-            </section>
+                    <section className="stats-grid" aria-label="Maintenance overview">
+                        <article className="metric">
+                            <AlertTriangle size={22} />
+                            <span>Overdue</span>
+                            <strong>{overdueCount}</strong>
+                        </article>
+                        <article className="metric">
+                            <CalendarClock size={22} />
+                            <span>Due soon</span>
+                            <strong>{dueSoonCount}</strong>
+                        </article>
+                        <article className="metric">
+                            <Gauge size={22} />
+                            <span>Next service</span>
+                            <strong>{nextItem ? `${formatMileage(nextItem.dueMileage)} mi` : 'N/A'}</strong>
+                        </article>
+                        <article className="metric">
+                            <Activity size={22} />
+                            <span>5k mi forecast</span>
+                            <strong>{formatCurrency(forecastCost)}</strong>
+                        </article>
+                    </section>
 
-            <section className="stats-grid" aria-label="Maintenance overview">
-                <article className="metric">
-                    <AlertTriangle size={22} />
-                    <span>Overdue</span>
-                    <strong>{overdueCount}</strong>
-                </article>
-                <article className="metric">
-                    <CalendarClock size={22} />
-                    <span>Due soon</span>
-                    <strong>{dueSoonCount}</strong>
-                </article>
-                <article className="metric">
-                    <Gauge size={22} />
-                    <span>Next service</span>
-                    <strong>{nextItem ? `${formatMileage(nextItem.dueMileage)} mi` : 'N/A'}</strong>
-                </article>
-                <article className="metric">
-                    <Activity size={22} />
-                    <span>5k mi forecast</span>
-                    <strong>{formatCurrency(forecastCost)}</strong>
-                </article>
-            </section>
-
-            <section className="workspace">
-                <aside className="panel">
-                    <div className="panel-heading">
-                        <h2>Quick add</h2>
-                        <Plus size={20} />
-                    </div>
-                    <form className="quick-form" onSubmit={handleSubmit}>
-                        <label>
-                            Item
-                            <input
-                                value={title}
-                                onChange={(event) => setTitle(event.target.value)}
-                                placeholder="Alignment check"
-                            />
-                        </label>
-                        <label>
-                            Due mileage
-                            <input
-                                inputMode="numeric"
-                                value={dueMileage}
-                                onChange={(event) => setDueMileage(event.target.value)}
-                                placeholder="72500"
-                            />
-                        </label>
-                        <label>
-                            Estimated cost
-                            <input
-                                inputMode="numeric"
-                                value={estimatedCost}
-                                onChange={(event) => setEstimatedCost(event.target.value)}
-                                placeholder="160"
-                            />
-                        </label>
-                        <button type="submit">
-                            <Plus size={18} />
-                            Add item
-                        </button>
-                    </form>
-
-                    <div className="service-note">
-                        <Wrench size={20} />
-                        <p>
-                            Current mileage is based on the 04/24/2026 Downtown Automotive record.
-                            The 05/08/2026 record is kept but flagged because it reports 86,271 miles.
-                        </p>
-                    </div>
-                </aside>
-
-                <section className="maintenance-list" aria-label="Maintenance items">
-                    <div className="list-toolbar">
-                        <h2>Maintenance plan</h2>
-                        <div className="filters" aria-label="Filter maintenance items">
-                            {(['all', 'overdue', 'due-soon', 'scheduled'] as const).map((value) => (
-                                <button
-                                    className={filter === value ? 'active' : ''}
-                                    key={value}
-                                    onClick={() => setFilter(value)}
-                                    type="button"
-                                >
-                                    {value === 'all' ? 'All' : priorityLabel(value)}
+                    <section className="workspace">
+                        <aside className="panel" id="quick">
+                            <div className="panel-heading">
+                                <h2>Quick add</h2>
+                                <Plus size={20} />
+                            </div>
+                            <form className="quick-form" onSubmit={handleSubmit}>
+                                <label>
+                                    Item
+                                    <input
+                                        value={title}
+                                        onChange={(event) => setTitle(event.target.value)}
+                                        required
+                                        placeholder="Alignment check"
+                                    />
+                                </label>
+                                <label>
+                                    Due mileage
+                                    <input
+                                        inputMode="numeric"
+                                        value={dueMileage}
+                                        onChange={(event) => setDueMileage(event.target.value)}
+                                        required
+                                        pattern="[0-9]+"
+                                        placeholder="160000"
+                                    />
+                                </label>
+                                <label>
+                                    Estimated cost
+                                    <input
+                                        inputMode="numeric"
+                                        value={estimatedCost}
+                                        onChange={(event) => setEstimatedCost(event.target.value)}
+                                        pattern="[0-9]+"
+                                        placeholder="160"
+                                    />
+                                </label>
+                                <button type="submit">
+                                    <Plus size={18} />
+                                    Add item
                                 </button>
-                            ))}
-                        </div>
-                    </div>
+                            </form>
 
-                    <div className="items">
-                        {filteredItems.map((item) => {
-                            const priority = getPriority(item, currentMileage);
-                            const milesRemaining = item.dueMileage - currentMileage;
+                            <div className="service-note">
+                                <Wrench size={20} />
+                                <p>
+                                    {formatMileage(currentMileage)} mi · {garageVehicle.currentMileageSource}
+                                </p>
+                            </div>
+                        </aside>
 
-                            return (
-                                <article className="item-card" key={item.id}>
-                                    <div className="item-main">
-                                        <div className={`status-dot ${priority}`} />
-                                        <div>
-                                            <div className="item-title-row">
-                                                <h3>{item.title}</h3>
-                                                <span className={`status-pill ${priority}`}>
-                                                    {priorityLabel(priority)}
-                                                </span>
-                                            </div>
-                                            <p>{item.notes}</p>
-                                        </div>
-                                    </div>
-                                    <div className="item-meta">
-                                        <span>{item.category}</span>
-                                        <span>Due {formatMileage(item.dueMileage)} mi</span>
-                                        <span>
-                                            {milesRemaining < 0
-                                                ? `${formatMileage(Math.abs(milesRemaining))} mi late`
-                                                : `${formatMileage(milesRemaining)} mi left`}
-                                        </span>
-                                        <span>{formatCurrency(item.estimatedCost)}</span>
-                                    </div>
-                                    <div className="item-footer">
-                                        <span>
-                                            Last done {item.lastDoneDate} at{' '}
-                                            {formatMileage(item.lastDoneMileage)} mi
-                                        </span>
-                                        <button type="button" onClick={() => markDone(item)}>
-                                            <CheckCircle2 size={18} />
-                                            Mark done
+                        <section className="maintenance-list" aria-label="Maintenance items">
+                            <div className="list-toolbar">
+                                <h2>Maintenance plan</h2>
+                                <div className="filters" aria-label="Filter maintenance items">
+                                    {(['all', 'overdue', 'due-soon', 'scheduled'] as const).map((value) => (
+                                        <button
+                                            className={filter === value ? 'active' : ''}
+                                            key={value}
+                                            onClick={() => setFilter(value)}
+                                            type="button"
+                                        >
+                                            {value === 'all' ? 'All' : priorityLabel(value)}
                                         </button>
-                                    </div>
-                                </article>
-                            );
-                        })}
-                    </div>
-                </section>
-            </section>
-
-            <section className="history-section" aria-label="Service history">
-                <div className="history-heading">
-                    <div>
-                        <span className="eyebrow compact">
-                            <ClipboardList size={18} />
-                            Records database
-                        </span>
-                        <h2>Service history</h2>
-                    </div>
-                    <p>{records.length} records from CARFAX and your screenshots</p>
-                </div>
-
-                <div className="history-list">
-                    {latestRecords.map((record) => (
-                        <article className={`history-card ${record.flag ?? ''}`} key={record.id}>
-                            <div className="history-topline">
-                                <div>
-                                    <h3>{record.provider}</h3>
-                                    <span>{record.location}</span>
-                                </div>
-                                <div className="history-date">
-                                    <strong>{formatDate(record.date)}</strong>
-                                    <span>{formatRecordMileage(record)}</span>
+                                    ))}
                                 </div>
                             </div>
-                            {record.flag ? (
-                                <span className={`record-flag ${record.flag}`}>
-                                    {record.flag === 'mileage_inconsistency'
-                                        ? 'Mileage inconsistency'
-                                        : 'Damage report'}
+
+                            <div className="items">
+                                {!filteredItems.length && <p>No items in this view.</p>}
+                                {filteredItems.map((item) => {
+                                    const priority = getPriority(item, currentMileage);
+                                    const milesRemaining = item.dueMileage - currentMileage;
+
+                                    return (
+                                        <article className="item-card" key={item.id}>
+                                            <div className="item-main">
+                                                <div className={`status-dot ${priority}`} />
+                                                <div>
+                                                    <div className="item-title-row">
+                                                        <h3>{item.title}</h3>
+                                                        <span className={`status-pill ${priority}`}>
+                                                            {priorityLabel(priority)}
+                                                        </span>
+                                                    </div>
+                                                    <p>{item.notes}</p>
+                                                </div>
+                                            </div>
+                                            <div className="item-meta">
+                                                <span>{item.category}</span>
+                                                <span>Due {formatMileage(item.dueMileage)} mi</span>
+                                                <span>
+                                                    {milesRemaining < 0
+                                                        ? `${formatMileage(Math.abs(milesRemaining))} mi late`
+                                                        : `${formatMileage(milesRemaining)} mi left`}
+                                                </span>
+                                                <span>{formatCurrency(item.estimatedCost)}</span>
+                                            </div>
+                                            <div className="item-footer">
+                                                <span>
+                                                    Last done {item.lastDoneDate} at{' '}
+                                                    {formatMileage(item.lastDoneMileage)} mi
+                                                </span>
+                                                <button type="button" onClick={() => markDone(item)}>
+                                                    <CheckCircle2 size={18} />
+                                                    Mark done
+                                                </button>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    </section>
+
+                    <section id="history" className="history-section" aria-label="Service history">
+                        <div className="history-heading">
+                            <div>
+                                <span className="eyebrow compact">
+                                    <ClipboardList size={18} />
+                                    Records database
                                 </span>
-                            ) : null}
-                            <ul>
-                                {record.services.map((service) => (
-                                    <li key={service}>{service}</li>
-                                ))}
-                            </ul>
-                            <span className="record-source">{record.source}</span>
-                        </article>
-                    ))}
-                </div>
-            </section>
+                                <h2>Service history</h2>
+                            </div>
+                            <p>{latestRecords.length} records</p>
+                        </div>
+
+                        <div className="history-list">
+                            {latestRecords.map((record) => (
+                                <article className={`history-card ${record.flag ?? ''}`} key={record.id}>
+                                    <div className="history-topline">
+                                        <div>
+                                            <h3>{record.provider}</h3>
+                                            <span>{record.location}</span>
+                                        </div>
+                                        <div className="history-date">
+                                            <strong>{formatDate(record.date)}</strong>
+                                            <span>{formatRecordMileage(record)}</span>
+                                        </div>
+                                    </div>
+                                    {record.flag ? (
+                                        <span className={`record-flag ${record.flag}`}>
+                                            {record.flag === 'mileage_inconsistency'
+                                                ? 'Mileage inconsistency'
+                                                : 'Damage report'}
+                                        </span>
+                                    ) : null}
+                                    <ul>
+                                        {record.services.map((service) => (
+                                            <li key={service}>{service}</li>
+                                        ))}
+                                    </ul>
+                                    <span className="record-source">{record.source}</span>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+                </>
+            )}
         </main>
     );
 }

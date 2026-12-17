@@ -57,6 +57,26 @@ npm --workspace=web run db:seed
 For Vercel, add the same `DATABASE_URL` in Project Settings -> Environment
 Variables, then redeploy.
 
+## Updating the odometer
+
+Set `GARAGE_OWNER_KEY` to a long random value on the server (for example, run
+`openssl rand -hex 32` and save the result in your password manager). Use
+`web/.env` for development or the hosting project's private environment
+variables for deployment. Redeploy after changing it. Never commit the key
+or use a NEXT_PUBLIC_ prefix. Without a key of at least 24 characters,
+odometer changes are disabled. The dashboard and prior maintenance endpoints
+retain their existing access settings.
+
+Choose **Update mileage**, enter the new total miles and the key, then
+choose **Save reading**. Reopen the editor for history. The app accepts
+increasing whole numbers only. Verify the reading before saving. Corrections
+to an accidentally high reading require a database administrator.
+
+PATCH /api/v1/garage accepts JSON with vin, previous and mileage and requires
+the owner key as a Bearer token over HTTPS. Each successful transaction updates
+Vehicle and adds a ServiceRecord whose ID starts with `odometer:` followed by
+the UTC timestamp. No schema migration or reseeding is necessary.
+
 ## API Routes
 
 The backend logic now lives inside the Next.js app:
@@ -65,6 +85,7 @@ The backend logic now lives inside the Next.js app:
 GET  /api/health
 GET  /api/v1/status
 GET  /api/v1/garage
+PATCH /api/v1/garage
 GET  /api/v1/maintenance-items
 POST /api/v1/maintenance-items
 PATCH /api/v1/maintenance-items/:id
