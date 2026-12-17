@@ -35,8 +35,7 @@ npm --workspace=web run dev
 
 The app will be available at `http://localhost:3000`.
 
-Without `DATABASE_URL`, the app uses `web/data/garage.json` as fallback seed data. With
-`DATABASE_URL`, API reads and writes go through PostgreSQL.
+Set `DATABASE_URL` to a seeded PostgreSQL database for garage reads and writes.
 
 ## Database Setup
 
@@ -57,25 +56,35 @@ npm --workspace=web run db:seed
 For Vercel, add the same `DATABASE_URL` in Project Settings -> Environment
 Variables, then redeploy.
 
+## Owner sign-in
+
+Anyone can view the dashboard. Only GitHub user JonathanAlexMasc (numeric ID
+94260151) can change mileage, create maintenance items or mark them done.
+Editing stays locked until the following production setup is complete.
+
+1. Register a dedicated [GitHub OAuth app](https://github.com/settings/applications/new).
+   Use the live HTTPS site as the homepage and append `/api/owner` to that
+   origin for the authorization callback. Always sign in on this same domain.
+2. In the Vercel project, set `GARAGE_GITHUB_CLIENT_ID` and
+   `GARAGE_GITHUB_CLIENT_SECRET` for Production only. Keep the secret out of
+   Git, client code and logs. Redeploy. The old GARAGE_OWNER_KEY is unused.
+3. Select **Owner sign in** and authorize with the owner account. Sign out
+   before leaving a shared device. Sessions expire after eight hours.
+   Rotating the OAuth secret and redeploying invalidates prior sessions on
+   that deployment. Restrict old deployment URLs and keep previews away
+   from production data.
+
+The OAuth flow uses state and PKCE, checks the profile server-side and
+discards the GitHub token. The browser receives a signed HttpOnly cookie.
+Writes require the cookie and the X-Garage-Action header set to 1.
+Vercel preview deployments stay read-only. For local testing use a separate
+OAuth app with a localhost callback and the two variables in web/.env.
+
 ## Updating the odometer
 
-Set `GARAGE_OWNER_KEY` to a long random value on the server (for example, run
-`openssl rand -hex 32` and save the result in your password manager). Use
-`web/.env` for development or the hosting project's private environment
-variables for deployment. Redeploy after changing it. Never commit the key
-or use a NEXT_PUBLIC_ prefix. Without a key of at least 24 characters,
-odometer changes are disabled. The dashboard and prior maintenance endpoints
-retain their existing access settings.
-
-Choose **Update mileage**, enter the new total miles and the key, then
-choose **Save reading**. Reopen the editor for history. The app accepts
-increasing whole numbers only. Verify the reading before saving. Corrections
-to an accidentally high reading require a database administrator.
-
-PATCH /api/v1/garage accepts JSON with vin, previous and mileage and requires
-the owner key as a Bearer token over HTTPS. Each successful transaction updates
-Vehicle and adds a ServiceRecord whose ID starts with `odometer:` followed by
-the UTC timestamp. No schema migration or reseeding is necessary.
+After sign-in, choose **Update mileage**, enter the new total miles and
+choose **Save reading**. Reopen the editor for dated readings. Only increasing
+whole numbers are accepted. Verify the value before saving.
 
 ## API Routes
 
@@ -96,8 +105,7 @@ GET  /api/v1/service-records
 
 The canonical seed is `web/data/garage.json`, and Prisma maps it to Postgres
 tables for vehicles, maintenance items, service records, and research sources.
-The dashboard keeps a local browser copy for fast interaction, but API writes
-persist to Postgres whenever `DATABASE_URL` is configured.
+The dashboard displays changes after the server confirms each write.
 
 ## Useful Commands
 

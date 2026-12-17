@@ -1,9 +1,12 @@
+import { denyUnlessOwner } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { updateMaintenanceItem } from '@/lib/repository';
 
 export const dynamic = 'force-dynamic';
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+    const denied = denyUnlessOwner(request);
+    if (denied) return denied;
     const id = Number(params.id);
 
     if (!Number.isInteger(id)) {

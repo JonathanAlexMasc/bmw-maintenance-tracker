@@ -9,13 +9,14 @@ const photos = [
 ];
 const miles = (n: number) => n.toLocaleString('en-US');
 type Props = {
+    owner: boolean;
     vehicle: Vehicle;
     records: ServiceRecord[];
     onSave: (record: ServiceRecord) => void;
     failed: boolean;
 };
 
-export default function Showcase({ vehicle, records, onSave, failed }: Props) {
+export default function Showcase({ owner, vehicle, records, onSave, failed }: Props) {
     const [index, select] = useState(0);
     const [value, change] = useState('');
     const [error, report] = useState('');
@@ -48,14 +49,13 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (invalid || busy || !value) return;
-        const form = event.currentTarget;
-        const key = new FormData(form).get('key');
+
         setBusy(true);
         report('');
         try {
             const res = await fetch('/api/v1/garage', {
                 method: 'PATCH',
-                headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+                headers: { 'X-Garage-Action': '1', 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vin: vehicle.vin, previous, mileage: Number(value) }),
             });
             const data = await res.json();
@@ -81,6 +81,25 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
                     </a>
                     <a href="#plan">Maintenance</a>
                     <a href="#history">History</a>
+                    {owner && (
+                        <button
+                            className="logout"
+                            onClick={async () => {
+                                try {
+                                    const res = await fetch('/api/owner', {
+                                        method: 'POST',
+                                        headers: { 'X-Garage-Action': '1' },
+                                    });
+                                    if (!res.ok) throw new Error();
+                                    location.reload();
+                                } catch {
+                                    alert('Sign-out failed. Retry before leaving this device.');
+                                }
+                            }}
+                        >
+                            Sign out
+                        </button>
+                    )}
                 </nav>
             </header>
             <section className="hero">
@@ -104,9 +123,15 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
                         {vehicle.vin ? miles(previous) : '—'} <small>mi</small>
                     </div>
                     {vehicle.vin ? (
-                        <button className="accent" onClick={() => editor.current?.showModal()}>
-                            <Pencil size={16} /> Update mileage
-                        </button>
+                        owner ? (
+                            <button className="accent" onClick={() => editor.current?.showModal()}>
+                                <Pencil size={16} /> Update mileage
+                            </button>
+                        ) : (
+                            <a className="owner-link" href="/api/owner?start=1">
+                                Owner sign in
+                            </a>
+                        )
                     ) : failed ? (
                         <button onClick={() => location.reload()}>Retry loading garage</button>
                     ) : (
@@ -175,65 +200,63 @@ export default function Showcase({ vehicle, records, onSave, failed }: Props) {
                     {controls()}
                 </footer>
             </dialog>
-            <dialog
-                ref={editor}
-                aria-label="Update mileage"
-                onCancel={(e) => {
-                    if (busy) e.preventDefault();
-                }}
-                onClose={() => {
-                    editor.current?.querySelector('form')?.reset();
-                    change('');
-                    report('');
-                }}
-            >
-                <button
-                    className="close"
-                    disabled={busy}
-                    aria-label="Close"
-                    onClick={() => editor.current?.close()}
+            {owner && (
+                <dialog
+                    ref={editor}
+                    aria-label="Update mileage"
+                    onCancel={(e) => {
+                        if (busy) e.preventDefault();
+                    }}
+                    onClose={() => {
+                        editor.current?.querySelector('form')?.reset();
+                        change('');
+                        report('');
+                    }}
                 >
-                    <X />
-                </button>
-                <h2>Update mileage</h2>
-                <p>
-                    {miles(previous)} mi · {vehicle.currentMileageSource}
-                </p>
-                <form onSubmit={save}>
-                    <label>
-                        New odometer reading (mi)
-                        <input
-                            required
-                            inputMode="numeric"
-                            maxLength={9}
-                            value={value}
-                            onChange={(e) => change(e.target.value.replace(/,/g, ''))}
-                        />
-                    </label>
-                    {invalid && (
-                        <p role="alert">Enter whole miles above {miles(previous)} (up to 7 digits).</p>
-                    )}
-                    <label>
-                        Owner key
-                        <input type="password" name="key" autoComplete="current-password" required />
-                    </label>
-                    {error && <p role="alert">{error}</p>}
-                    <button className="accent" disabled={invalid || busy || !value}>
-                        {busy ? 'Saving…' : 'Save reading'}
+                    <button
+                        className="close"
+                        disabled={busy}
+                        aria-label="Close"
+                        onClick={() => editor.current?.close()}
+                    >
+                        <X />
                     </button>
-                </form>
-                <h3>Mileage history</h3>
-                {readings.length ? (
-                    readings.map((r) => (
-                        <footer key={r.id}>
-                            {new Date(r.id.slice(9)).toLocaleString('en-US')}
-                            <strong>{miles(r.mileage!)} mi</strong>
-                        </footer>
-                    ))
-                ) : (
-                    <p>No owner updates yet.</p>
-                )}
-            </dialog>
+                    <h2>Update mileage</h2>
+                    <p>
+                        {miles(previous)} mi · {vehicle.currentMileageSource}
+                    </p>
+                    <form onSubmit={save}>
+                        <label>
+                            New odometer reading (mi)
+                            <input
+                                required
+                                inputMode="numeric"
+                                maxLength={9}
+                                value={value}
+                                onChange={(e) => change(e.target.value.replace(/,/g, ''))}
+                            />
+                        </label>
+                        {invalid && (
+                            <p role="alert">Enter whole miles above {miles(previous)} (up to 7 digits).</p>
+                        )}
+                        {error && <p role="alert">{error}</p>}
+                        <button className="accent" disabled={invalid || busy || !value}>
+                            {busy ? 'Saving…' : 'Save reading'}
+                        </button>
+                    </form>
+                    <h3>Mileage history</h3>
+                    {readings.length ? (
+                        readings.map((r) => (
+                            <footer key={r.id}>
+                                {new Date(r.id.slice(9)).toLocaleString('en-US')}
+                                <strong>{miles(r.mileage!)} mi</strong>
+                            </footer>
+                        ))
+                    ) : (
+                        <p>No owner updates yet.</p>
+                    )}
+                </dialog>
+            )}
         </>
     );
 }

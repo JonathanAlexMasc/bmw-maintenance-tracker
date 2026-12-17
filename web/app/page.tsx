@@ -32,9 +32,8 @@ const emptyVehicle: Vehicle = {
 
 type Priority = 'overdue' | 'due-soon' | 'scheduled' | 'complete';
 
-const storageKey = 'bmw-325i-maintenance-items-v2';
-
 type GarageResponse = {
+    owner: boolean;
     vehicle: Vehicle;
     maintenanceItems: MaintenanceItem[];
     serviceRecords: ServiceRecord[];
@@ -100,9 +99,23 @@ export default function Home() {
     const [filter, setFilter] = useState<'all' | Priority>('all');
 
     const [failed, setFailed] = useState(false);
+    const [owner, setOwner] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [notice, setNotice] = useState('');
     const currentMileage = garageVehicle.currentMileage;
 
     useEffect(() => {
+        const login = new URLSearchParams(location.search).get('login');
+        if (login) {
+            setNotice(
+                login === 'setup'
+                    ? 'Owner sign-in needs GitHub OAuth configuration.'
+                    : login === 'denied'
+                      ? 'Only the garage owner can edit.'
+                      : 'Sign-in did not complete. Try again.',
+            );
+            history.replaceState(null, '', '/');
+        }
         async function loadGarage() {
             try {
                 const response = await fetch('/api/v1/garage');
@@ -113,6 +126,7 @@ export default function Home() {
                 }
 
                 const data = (await response.json()) as GarageResponse;
+                setOwner(data.owner);
                 setGarageVehicle(data.vehicle);
                 setItems(data.maintenanceItems);
                 setRecords(data.serviceRecords);
@@ -122,18 +136,7 @@ export default function Home() {
         }
 
         void loadGarage();
-
-        const savedItems = window.localStorage.getItem(storageKey);
-
-        if (savedItems) {
-            setItems(JSON.parse(savedItems) as MaintenanceItem[]);
-        }
     }, []);
-
-    useEffect(() => {
-        window.localStorage.setItem(storageKey, JSON.stringify(items));
-    }, [items]);
-
     const filteredItems = useMemo(() => {
         return items
             .filter((item) => filter === 'all' || getPriority(item, currentMileage) === filter)
@@ -160,46 +163,43 @@ export default function Home() {
             return;
         }
 
-        const pendingItem = {
-            id: Date.now(),
+        const added = await writeItem({
             title: title.trim(),
-            category: 'Custom',
             dueMileage: parsedMileage,
-            intervalMiles: 0,
-            lastDoneMileage: currentMileage,
-            lastDoneDate: new Date().toISOString().slice(0, 10),
-            estimatedCost: Number.isFinite(parsedCost) ? parsedCost : 0,
-            notes: 'Added from quick entry.',
-        };
-
-        setItems((existingItems) => [...existingItems, pendingItem]);
-        setTitle('');
-        setDueMileage('');
-        setEstimatedCost('');
-
+            estimatedCost: parsedCost,
+        });
+        if (added) {
+            setTitle('');
+            setDueMileage('');
+            setEstimatedCost('');
+        }
+    }
+    async function writeItem(body: Partial<MaintenanceItem>, id?: number) {
+        if (!owner || saving) return false;
+        setSaving(true);
+        setNotice('');
         try {
-            const response = await fetch('/api/v1/maintenance-items', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title: title.trim(),
-                    dueMileage: parsedMileage,
-                    estimatedCost: Number.isFinite(parsedCost) ? parsedCost : 0,
-                }),
+            const response = await fetch('/api/v1/maintenance-items' + (id === undefined ? '' : '/' + id), {
+                method: id === undefined ? 'POST' : 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'X-Garage-Action': '1' },
+                body: JSON.stringify(body),
             });
-
-            if (!response.ok) {
-                return;
+            if (response.status === 403) {
+                setOwner(false);
+                setNotice('Sign in again to edit.');
+                return false;
             }
-
-            const savedItem = (await response.json()) as MaintenanceItem;
-            setItems((existingItems) =>
-                existingItems.map((existingItem) =>
-                    existingItem.id === pendingItem.id ? savedItem : existingItem,
-                ),
+            if (!response.ok) throw new Error();
+            const saved: MaintenanceItem = await response.json();
+            setItems((rows) =>
+                id === undefined ? [...rows, saved] : rows.map((r) => (r.id === id ? saved : r)),
             );
+            return true;
         } catch {
-            // Keep the optimistic local item if the database/API is not reachable.
+            setNotice('Save could not be confirmed. Reload to check your garage.');
+            return false;
+        } finally {
+            setSaving(false);
         }
     }
 
@@ -210,40 +210,19 @@ export default function Home() {
             dueMileage: currentMileage + (item.intervalMiles > 0 ? item.intervalMiles : 7500),
         };
 
-        setItems((existingItems) =>
-            existingItems.map((existingItem) =>
-                existingItem.id === item.id
-                    ? {
-                          ...existingItem,
-                          ...updates,
-                      }
-                    : existingItem,
-            ),
-        );
-
-        try {
-            const response = await fetch(`/api/v1/maintenance-items/${item.id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(updates),
-            });
-
-            if (!response.ok) {
-                return;
-            }
-
-            const savedItem = (await response.json()) as MaintenanceItem;
-            setItems((existingItems) =>
-                existingItems.map((existingItem) => (existingItem.id === item.id ? savedItem : existingItem)),
-            );
-        } catch {
-            // Keep the optimistic local update if the database/API is not reachable.
-        }
+        await writeItem(updates, item.id);
     }
 
     return (
         <main id="garage">
+            {notice && (
+                <div role="alert" className="notice">
+                    {notice}
+                    <button onClick={() => setNotice('')}>Dismiss</button>
+                </div>
+            )}
             <Showcase
+                owner={owner}
                 vehicle={garageVehicle}
                 records={records}
                 failed={failed}
@@ -260,9 +239,11 @@ export default function Home() {
                 <>
                     <div id="plan" className="section-title">
                         <h2>Maintenance</h2>
-                        <a href="#quick">
-                            <Plus size={17} /> Add item
-                        </a>
+                        {owner && (
+                            <a href="#quick">
+                                <Plus size={17} /> Add item
+                            </a>
+                        )}
                     </div>
                     <section className="stats-grid" aria-label="Maintenance overview">
                         <article className="metric">
@@ -287,56 +268,59 @@ export default function Home() {
                         </article>
                     </section>
 
-                    <section className="workspace">
-                        <aside className="panel" id="quick">
-                            <div className="panel-heading">
-                                <h2>Quick add</h2>
-                                <Plus size={20} />
-                            </div>
-                            <form className="quick-form" onSubmit={handleSubmit}>
-                                <label>
-                                    Item
-                                    <input
-                                        value={title}
-                                        onChange={(event) => setTitle(event.target.value)}
-                                        required
-                                        placeholder="Alignment check"
-                                    />
-                                </label>
-                                <label>
-                                    Due mileage
-                                    <input
-                                        inputMode="numeric"
-                                        value={dueMileage}
-                                        onChange={(event) => setDueMileage(event.target.value)}
-                                        required
-                                        pattern="[0-9]+"
-                                        placeholder="160000"
-                                    />
-                                </label>
-                                <label>
-                                    Estimated cost
-                                    <input
-                                        inputMode="numeric"
-                                        value={estimatedCost}
-                                        onChange={(event) => setEstimatedCost(event.target.value)}
-                                        pattern="[0-9]+"
-                                        placeholder="160"
-                                    />
-                                </label>
-                                <button type="submit">
-                                    <Plus size={18} />
-                                    Add item
-                                </button>
-                            </form>
+                    <section className={owner ? 'workspace' : 'workspace public-plan'}>
+                        {owner && (
+                            <aside className="panel" id="quick">
+                                <div className="panel-heading">
+                                    <h2>Quick add</h2>
+                                    <Plus size={20} />
+                                </div>
+                                <form className="quick-form" onSubmit={handleSubmit}>
+                                    <label>
+                                        Item
+                                        <input
+                                            value={title}
+                                            onChange={(event) => setTitle(event.target.value)}
+                                            required
+                                            placeholder="Alignment check"
+                                        />
+                                    </label>
+                                    <label>
+                                        Due mileage
+                                        <input
+                                            inputMode="numeric"
+                                            value={dueMileage}
+                                            onChange={(event) => setDueMileage(event.target.value)}
+                                            required
+                                            pattern="[0-9]+"
+                                            placeholder="160000"
+                                        />
+                                    </label>
+                                    <label>
+                                        Estimated cost
+                                        <input
+                                            inputMode="numeric"
+                                            value={estimatedCost}
+                                            onChange={(event) => setEstimatedCost(event.target.value)}
+                                            pattern="[0-9]+"
+                                            placeholder="160"
+                                        />
+                                    </label>
+                                    <button disabled={saving} type="submit">
+                                        <Plus size={18} />
+                                        Add item
+                                    </button>
+                                </form>
 
-                            <div className="service-note">
-                                <Wrench size={20} />
-                                <p>
-                                    {formatMileage(currentMileage)} mi · {garageVehicle.currentMileageSource}
-                                </p>
-                            </div>
-                        </aside>
+                                <div className="service-note">
+                                    <Wrench size={20} />
+                                    <p>
+                                        {formatMileage(currentMileage)} mi ·{' '}
+                                        {garageVehicle.currentMileageSource}
+                                    </p>
+                                </div>
+                            </aside>
+                        )}
 
                         <section className="maintenance-list" aria-label="Maintenance items">
                             <div className="list-toolbar">
@@ -390,10 +374,16 @@ export default function Home() {
                                                     Last done {item.lastDoneDate} at{' '}
                                                     {formatMileage(item.lastDoneMileage)} mi
                                                 </span>
-                                                <button type="button" onClick={() => markDone(item)}>
-                                                    <CheckCircle2 size={18} />
-                                                    Mark done
-                                                </button>
+                                                {owner && (
+                                                    <button
+                                                        disabled={saving}
+                                                        type="button"
+                                                        onClick={() => markDone(item)}
+                                                    >
+                                                        <CheckCircle2 size={18} />
+                                                        Mark done
+                                                    </button>
+                                                )}
                                             </div>
                                         </article>
                                     );
