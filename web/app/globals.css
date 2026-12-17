@@ -638,3 +638,47 @@ dialog::backdrop {
         display: none;
     }
 }
+
+.workspace.public-plan {
+    grid-template-columns: 1fr;
+}
+.owner-link,
+.logout {
+    font-size: 14px;
+    color: #ffad85;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding: 10px 0;
+    background: none;
+}
+.notice {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #fff0cc;
+    padding: 12px var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+@media (max-width: 720px) {
+    .owner-link {
+        grid-area: 3/2;
+        justify-self: end;
+    }
+    nav:has(.logout) {
+        gap: 9px;
+        font-size: 12px;
+        flex-wrap: wrap;
+        height: auto;
+        padding-block: 12px;
+    }
+}
+@media (max-width: 400px) {
+    .owner-link {
+        position: absolute;
+        right: 5%;
+        top: 103px;
+    }
+}

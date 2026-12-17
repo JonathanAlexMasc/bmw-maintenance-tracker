@@ -1,27 +1,23 @@
 import { NextResponse } from 'next/server';
 import { getGarage } from '@/lib/repository';
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { denyUnlessOwner, isOwner } from '@/lib/owner';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-    return NextResponse.json(await getGarage());
+    return NextResponse.json(
+        { ...(await getGarage()), owner: isOwner() },
+        { headers: { 'Cache-Control': 'private, no-store' } },
+    );
 }
 
 function error(message: string, status: number) {
     return NextResponse.json({ error: message }, { status });
 }
-function digest(value: string) {
-    return createHash('sha256').update(value).digest();
-}
-
 export async function PATCH(request: Request) {
-    const key = process.env.GARAGE_OWNER_KEY;
-    if (!key || key.length < 24)
-        return error('Set GARAGE_OWNER_KEY on the server (24+ characters) to enable editing.', 503);
-    if (!timingSafeEqual(digest(request.headers.get('authorization') ?? ''), digest('Bearer ' + key)))
-        return error('Incorrect owner key.', 403);
+    const denied = denyUnlessOwner(request);
+    if (denied) return denied;
     const body = await request.json().catch(() => null);
     const { vin, mileage, previous } = body ?? {};
     if (
