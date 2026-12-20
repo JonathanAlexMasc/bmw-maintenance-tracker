@@ -1,6 +1,18 @@
 'use client';
 import { useState, useRef, FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Gauge, Pencil, X, Cog, GitFork, Maximize2 } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Gauge,
+    Pencil,
+    X,
+    Cog,
+    GitFork,
+    Maximize2,
+    Github,
+    LogOut,
+    Menu,
+} from 'lucide-react';
 import type { Vehicle, ServiceRecord } from '@/lib/maintenance';
 const photos = [
     ['forest', 'Metallic green 325i on a wooded road', 'Under the canopy'],
@@ -34,6 +46,8 @@ type Props = {
 };
 
 export default function Showcase({ owner, vehicle, records, onSave, failed }: Props) {
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuToggle = useRef<HTMLButtonElement>(null);
     const [index, select] = useState(0);
     const [value, change] = useState('');
     const [error, report] = useState('');
@@ -53,13 +67,12 @@ export default function Showcase({ owner, vehicle, records, onSave, failed }: Pr
     function controls() {
         return (
             <div className="controls">
-                <button
-                    aria-label="Previous photo"
-                    onClick={() => movePhoto(-1)}
-                >
+                <button aria-label="Previous photo" onClick={() => movePhoto(-1)}>
                     <ArrowLeft />
                 </button>
-                <span aria-live="polite">{String(index + 1).padStart(2, '0')} / {photos.length}</span>
+                <span aria-live="polite">
+                    {String(index + 1).padStart(2, '0')} / {photos.length}
+                </span>
                 <button aria-label="Next photo" onClick={() => movePhoto(1)}>
                     <ArrowRight />
                 </button>
@@ -94,16 +107,41 @@ export default function Showcase({ owner, vehicle, records, onSave, failed }: Pr
     return (
         <>
             <header>
-                <nav>
-                    <a className="brand" href="#garage">
+                <nav
+                    aria-label="Garage"
+                    onKeyDown={(event) => {
+                        if (event.key === 'Escape' && menuOpen) {
+                            setMenuOpen(false);
+                            menuToggle.current?.focus();
+                        }
+                    }}
+                >
+                    <a className="brand" href="#garage" onClick={() => setMenuOpen(false)}>
                         <i />
                         E90 Garage
                     </a>
-                    <a href="#plan">Maintenance</a>
-                    <a href="#history">History</a>
-                    {owner && (
+                    <button
+                        className="nav-toggle"
+                        type="button"
+                        ref={menuToggle}
+                        aria-expanded={menuOpen}
+                        aria-controls="section-links"
+                        aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+                        onClick={() => setMenuOpen(!menuOpen)}
+                    >
+                        {menuOpen ? <X size={21} /> : <Menu size={21} />}
+                    </button>
+                    <div id="section-links" className={menuOpen ? 'nav-links expanded' : 'nav-links'}>
+                        <a href="#plan" onClick={() => setMenuOpen(false)}>
+                            Maintenance
+                        </a>
+                        <a href="#history" onClick={() => setMenuOpen(false)}>
+                            History
+                        </a>
+                    </div>
+                    {owner ? (
                         <button
-                            className="logout"
+                            className="account logout"
                             onClick={async () => {
                                 try {
                                     const res = await fetch('/api/owner', {
@@ -117,8 +155,16 @@ export default function Showcase({ owner, vehicle, records, onSave, failed }: Pr
                                 }
                             }}
                         >
-                            Sign out
+                            <LogOut size={17} aria-hidden="true" /> Sign out
                         </button>
+                    ) : (
+                        <a
+                            className="account owner-link"
+                            href="/api/owner?start=1"
+                            aria-label="Sign in with GitHub as owner"
+                        >
+                            <Github size={17} aria-hidden="true" /> Sign in
+                        </a>
                     )}
                 </nav>
             </header>
@@ -143,14 +189,10 @@ export default function Showcase({ owner, vehicle, records, onSave, failed }: Pr
                         {vehicle.vin ? miles(previous) : '—'} <small>mi</small>
                     </div>
                     {vehicle.vin ? (
-                        owner ? (
+                        owner && (
                             <button className="accent" onClick={() => editor.current?.showModal()}>
                                 <Pencil size={16} /> Update mileage
                             </button>
-                        ) : (
-                            <a className="owner-link" href="/api/owner?start=1">
-                                Owner sign in
-                            </a>
                         )
                     ) : failed ? (
                         <button onClick={() => location.reload()}>Retry loading garage</button>
