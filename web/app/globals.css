@@ -91,6 +91,35 @@ nav {
 nav a:hover {
     color: var(--accent);
 }
+.nav-toggle {
+    display: none;
+}
+.nav-links {
+    display: flex;
+    gap: 28px;
+    color: #d9e3df;
+}
+nav .account {
+    min-height: 42px;
+    padding: 0 17px;
+    gap: 8px;
+    border: 1px solid #ffffff42;
+    border-radius: 999px;
+    background: #ffffff0c;
+    color: white;
+    white-space: nowrap;
+}
+nav .account:hover,
+nav .account:focus-visible {
+    border-color: #ff935e;
+    color: #ffad85;
+    background: #ff713910;
+}
+nav a:focus-visible,
+nav button:focus-visible {
+    outline: 2px solid #ff935e;
+    outline-offset: 3px;
+}
 .brand {
     margin-right: auto;
     font-size: 23px;
@@ -634,22 +663,10 @@ dialog::backdrop {
     .metric svg {
         display: none;
     }
-    .brand i {
-        display: none;
-    }
 }
 
 .workspace.public-plan {
     grid-template-columns: 1fr;
-}
-.owner-link,
-.logout {
-    font-size: 14px;
-    color: #ffad85;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    padding: 10px 0;
-    background: none;
 }
 .notice {
     position: sticky;
@@ -662,23 +679,42 @@ dialog::backdrop {
     justify-content: space-between;
     gap: 8px;
 }
-@media (max-width: 720px) {
-    .owner-link {
-        grid-area: 3/2;
-        justify-self: end;
-    }
-    nav:has(.logout) {
-        gap: 9px;
-        font-size: 12px;
-        flex-wrap: wrap;
+
+@media (max-width: 540px) {
+    nav {
         height: auto;
-        padding-block: 12px;
+        min-height: 66px;
+        flex-wrap: wrap;
+        gap: 0 8px;
+        padding-block: 11px;
     }
-}
-@media (max-width: 400px) {
-    .owner-link {
-        position: absolute;
-        right: 5%;
-        top: 103px;
+    nav .account {
+        padding: 0 13px;
+        min-height: 40px;
+    }
+    .nav-toggle {
+        order: 1;
+        display: inline-flex;
+        background: transparent;
+        padding: 0;
+        width: 42px;
+        height: 44px;
+        margin-right: -8px;
+    }
+    .nav-links {
+        order: 2;
+        display: none;
+        width: 100%;
+        margin-top: 10px;
+        border-top: 1px solid #ffffff26;
+        gap: 0;
+    }
+    .nav-links.expanded {
+        display: flex;
+    }
+    .nav-links a {
+        flex: 1;
+        min-height: 44px;
+        justify-content: center;
     }
 }
