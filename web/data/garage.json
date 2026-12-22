@@ -10,13 +10,17 @@
         "fuel": "Gasoline",
         "drive": "Rear wheel drive",
         "color": "Green",
-        "currentMileage": 155843,
-        "currentMileageSource": "04/24/2026 Downtown Automotive record",
+        "currentMileage": 156995,
+        "currentMileageSource": "07/21/2026 Your Family Automotive record (latest reported mileage)",
         "notes": [
             "CARFAX reported 155,452 miles on 03/12/2026.",
             "03/22/2026 APX Auto Brokers record shows 155,664 miles.",
             "04/24/2026 Downtown Automotive record shows 155,843 miles.",
-            "05/08/2026 Downtown Automotive record shows 86,271 miles and is flagged as a mileage inconsistency."
+            "Earlier 05/08/2026 Downtown Automotive source reported 86,271 miles; latest CARFAX entry has no odometer value.",
+            "06/11/2026 Downtown Automotive record shows 156,507 miles.",
+            "07/13/2026 Downtown Automotive record shows 156,859 miles.",
+            "07/21/2026 Your Family Automotive record shows 156,995 miles.",
+            "09/12/2026 control arm replacement has no reported mileage."
         ]
     },
     "maintenanceItems": [
@@ -24,25 +28,25 @@
             "id": 1,
             "title": "Engine oil and filter",
             "category": "Engine",
-            "dueMileage": 163164,
+            "dueMileage": 164495,
             "intervalMiles": 7500,
-            "lastDoneMileage": 155664,
-            "lastDoneDate": "2026-03-22",
+            "lastDoneMileage": 156995,
+            "lastDoneDate": "2026-07-21",
             "estimatedCost": 150,
-            "notes": "BMW CBS tracks oil condition; APX Auto Brokers changed the oil/filter on 03/22/2026. For an older N52, use at least annual oil service even if mileage is low.",
-            "source": "APX Auto Brokers screenshot plus BMW CBS/Haynes annual oil guidance"
+            "notes": "Your Family Automotive changed oil and filter on 07/21/2026. For an older N52, use at least annual oil service even if mileage is low.",
+            "source": "CARFAX Car Care / BMW CBS and Haynes guidance"
         },
         {
             "id": 2,
             "title": "Brake fluid flush",
             "category": "Brakes",
-            "dueMileage": 155843,
+            "dueMileage": 164495,
             "intervalMiles": 0,
-            "lastDoneMileage": 153490,
-            "lastDoneDate": "2024-07-09",
+            "lastDoneMileage": 156995,
+            "lastDoneDate": "2026-07-21",
             "estimatedCost": 190,
-            "notes": "BMW lists brake fluid as a CBS item; Haynes recommends renewing brake fluid every 2 years regardless of mileage.",
-            "source": "BMW CBS / Haynes 2-year brake fluid interval"
+            "notes": "CARFAX reports a brake fluid flush on 07/21/2026. Brake fluid is due by time (typically two years); mileage is a reminder only.",
+            "source": "CARFAX Car Care / BMW CBS and Haynes guidance"
         },
         {
             "id": 3,
@@ -161,7 +165,7 @@
             "lastDoneMileage": 86271,
             "lastDoneDate": "2026-05-08",
             "estimatedCost": 0,
-            "notes": "Investigate the 86,271-mile record from 05/08/2026 against the 155k-mile CARFAX/04/24/2026 records before relying on mileage-based projections.",
+            "notes": "The earlier 05/08/2026 source reported 86,271 miles; current CARFAX omits mileage. Later documented readings increase normally. Retain the historical discrepancy for reference.",
             "source": "CARFAX Car Care screenshots"
         }
     ],
@@ -172,7 +176,12 @@
             "mileage": 4,
             "provider": "Kuni BMW",
             "location": "Beaverton, OR",
-            "services": ["Vehicle serviced", "Pre-delivery inspection completed", "Carpet protection installed", "Floor mats installed"],
+            "services": [
+                "Vehicle serviced",
+                "Pre-delivery inspection completed",
+                "Carpet protection installed",
+                "Floor mats installed"
+            ],
             "source": "CARFAX PDF"
         },
         {
@@ -181,7 +190,10 @@
             "mileage": 5004,
             "provider": "Kuni BMW",
             "location": "Beaverton, OR",
-            "services": ["Vehicle serviced", "Brakes checked"],
+            "services": [
+                "Vehicle serviced",
+                "Brakes checked"
+            ],
             "source": "CARFAX PDF"
         },
         {
@@ -190,7 +202,13 @@
             "mileage": 14665,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Vehicle serviced", "Brake fluid flushed/changed", "Cabin air filter replaced/cleaned", "Oil and filter changed", "Wiper(s) replaced"],
+            "services": [
+                "Vehicle serviced",
+                "Brake fluid flushed/changed",
+                "Cabin air filter replaced/cleaned",
+                "Oil and filter changed",
+                "Wiper(s) replaced"
+            ],
             "source": "CARFAX PDF"
         },
         {
@@ -199,8 +217,14 @@
             "mileage": 31395,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Oil and filter changed", "Tire condition and pressure checked", "Wiper(s) replaced"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Oil and filter changed",
+                "Tire condition and pressure checked",
+                "Wiper(s) replaced"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2010-08-24-bmw-seattle",
@@ -208,8 +232,14 @@
             "mileage": 39958,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Recommended maintenance performed", "Brake fluid flushed/changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Recommended maintenance performed",
+                "Brake fluid flushed/changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2014-10-31-bmw-seattle",
@@ -217,8 +247,15 @@
             "mileage": 90836,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Brake fluid flushed/changed", "Electrical system checked", "Oil and filter changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Brake fluid flushed/changed",
+                "Electrical system checked",
+                "Oil and filter changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2015-01-13-bmw-seattle",
@@ -226,8 +263,15 @@
             "mileage": 92834,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Airbag system checked", "Internal transmission repaired", "Tire condition and pressure checked", "Transmission serviced"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Airbag system checked",
+                "Internal transmission repaired",
+                "Tire condition and pressure checked",
+                "Transmission serviced"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2015-11-04-bmw-seattle",
@@ -235,8 +279,17 @@
             "mileage": 103845,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Recommended maintenance performed", "Antifreeze/coolant flushed/changed", "Cabin air filter replaced/cleaned", "Intake silencer serviced", "Oil and filter changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Recommended maintenance performed",
+                "Antifreeze/coolant flushed/changed",
+                "Cabin air filter replaced/cleaned",
+                "Intake silencer serviced",
+                "Oil and filter changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2016-12-22-damage",
@@ -244,7 +297,10 @@
             "mileage": null,
             "provider": "Damage Report",
             "location": "Washington",
-            "services": ["Minor damage reported", "Damage to left side"],
+            "services": [
+                "Minor damage reported",
+                "Damage to left side"
+            ],
             "source": "CARFAX PDF",
             "flag": "damage"
         },
@@ -254,8 +310,15 @@
             "mileage": 116469,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Tire condition and pressure checked", "Tire(s) replaced", "Two tires balanced", "Two tires mounted"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Tire condition and pressure checked",
+                "Tire(s) replaced",
+                "Two tires balanced",
+                "Two tires mounted"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2017-02-27-bmw-seattle",
@@ -263,8 +326,16 @@
             "mileage": 117727,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Blower motor replaced/repaired", "Blower motor resistor replaced", "Drive belt tensioner replaced", "Drive belt(s) replaced", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Blower motor replaced/repaired",
+                "Blower motor resistor replaced",
+                "Drive belt tensioner replaced",
+                "Drive belt(s) replaced",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2018-05-19-bmw-seattle",
@@ -272,8 +343,12 @@
             "mileage": 130541,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2018-12-04-bmw-seattle",
@@ -281,8 +356,12 @@
             "mileage": 134375,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2019-06-06-bmw-seattle",
@@ -290,8 +369,15 @@
             "mileage": 136201,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Intake silencer serviced", "Oil and filter changed", "Spark plug(s) replaced", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Intake silencer serviced",
+                "Oil and filter changed",
+                "Spark plug(s) replaced",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2020-10-27-bmw-seattle",
@@ -299,8 +385,14 @@
             "mileage": 140957,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Brake fluid flushed/changed", "Oil and filter changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Brake fluid flushed/changed",
+                "Oil and filter changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2021-10-19-bmw-seattle",
@@ -308,8 +400,14 @@
             "mileage": 143680,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Electrical system checked", "Oil and filter changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Electrical system checked",
+                "Oil and filter changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2022-11-01-bmw-seattle",
@@ -317,8 +415,15 @@
             "mileage": 147707,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Brake fluid flushed/changed", "Oil and filter changed", "Power steering checked", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Brake fluid flushed/changed",
+                "Oil and filter changed",
+                "Power steering checked",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2023-04-29-bmw-seattle",
@@ -326,7 +431,9 @@
             "mileage": 149233,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Vehicle serviced"],
+            "services": [
+                "Vehicle serviced"
+            ],
             "source": "CARFAX PDF"
         },
         {
@@ -335,8 +442,16 @@
             "mileage": 153490,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Antifreeze/coolant flushed/changed", "Brake fluid flushed/changed", "Cabin air filter replaced/cleaned", "Oil and filter changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Antifreeze/coolant flushed/changed",
+                "Brake fluid flushed/changed",
+                "Cabin air filter replaced/cleaned",
+                "Oil and filter changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2024-07-18-bmw-seattle",
@@ -344,8 +459,20 @@
             "mileage": 153520,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Alignment performed", "Engine serviced", "Fluids checked", "Four tires balanced", "Four tires mounted", "Four wheel alignment performed", "Oil and filter changed", "Tire(s) replaced"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Alignment performed",
+                "Engine serviced",
+                "Fluids checked",
+                "Four tires balanced",
+                "Four tires mounted",
+                "Four wheel alignment performed",
+                "Oil and filter changed",
+                "Tire(s) replaced",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2025-08-11-bmw-seattle",
@@ -353,8 +480,15 @@
             "mileage": 154945,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Fluids checked", "Oil and filter changed", "Tire condition and pressure checked", "Tire pressure monitoring system checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Fluids checked",
+                "Oil and filter changed",
+                "Tire condition and pressure checked",
+                "Tire pressure monitoring system checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2025-08-23-bmw-seattle",
@@ -362,8 +496,15 @@
             "mileage": 154994,
             "provider": "BMW Seattle",
             "location": "Seattle, WA",
-            "services": ["Maintenance inspection completed", "Fluids checked", "Front strut(s) replaced", "Oil and filter changed", "Tire condition and pressure checked"],
-            "source": "CARFAX PDF"
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Fluids checked",
+                "Front strut(s) replaced",
+                "Oil and filter changed",
+                "Tire condition and pressure checked"
+            ],
+            "source": "CARFAX PDF / CARFAX Car Care"
         },
         {
             "id": "2026-03-22-apx-auto-brokers",
@@ -371,8 +512,24 @@
             "mileage": 155664,
             "provider": "Apx Auto Brokers",
             "location": "Washington",
-            "services": ["Safety inspection performed", "Oil and filter changed"],
+            "services": [
+                "Safety inspection performed",
+                "Oil and filter changed"
+            ],
             "source": "IMG_1547.jpg"
+        },
+        {
+            "id": "2026-04-09-wa-title",
+            "date": "2026-04-09",
+            "mileage": null,
+            "provider": "Washington Motor Vehicle Dept.",
+            "location": "Washington",
+            "services": [
+                "Title issued or updated",
+                "New owner reported",
+                "Vehicle color noted as Green"
+            ],
+            "source": "CARFAX Car Care"
         },
         {
             "id": "2026-04-24-downtown",
@@ -380,18 +537,83 @@
             "mileage": 155843,
             "provider": "Downtown Automotive",
             "location": "Washington",
-            "services": ["Vehicle serviced", "Maintenance inspection completed", "Battery replaced", "Tire condition and pressure checked"],
+            "services": [
+                "Vehicle serviced",
+                "Maintenance inspection completed",
+                "Battery replaced",
+                "Tire condition and pressure checked"
+            ],
             "source": "IMG_1543.PNG"
         },
         {
             "id": "2026-05-08-downtown",
             "date": "2026-05-08",
-            "mileage": 86271,
+            "mileage": null,
             "provider": "Downtown Automotive",
             "location": "Washington",
-            "services": ["Vehicle serviced", "Noise checked", "Power steering checked", "Power steering fluid flushed/changed", "Power steering pump replaced", "Power steering reservoir replaced", "Radiator hose clamp replaced", "Mileage inconsistency"],
-            "source": "IMG_1541.jpg / IMG_1542.PNG",
+            "services": [
+                "Vehicle serviced",
+                "Noise checked",
+                "Power steering checked",
+                "Power steering fluid flushed/changed",
+                "Power steering pump replaced",
+                "Power steering reservoir replaced",
+                "Radiator hose clamp replaced",
+                "Earlier source reported 86,271 mi; current CARFAX entry does not list mileage."
+            ],
+            "source": "IMG_1541.jpg / IMG_1542.PNG / CARFAX Car Care",
             "flag": "mileage_inconsistency"
+        },
+        {
+            "id": "2026-06-11-downtown",
+            "date": "2026-06-11",
+            "mileage": 156507,
+            "provider": "Downtown Automotive",
+            "location": "Washington",
+            "services": [
+                "Vehicle serviced",
+                "Cooling system checked"
+            ],
+            "source": "CARFAX Car Care"
+        },
+        {
+            "id": "2026-07-13-downtown",
+            "date": "2026-07-13",
+            "mileage": 156859,
+            "provider": "Downtown Automotive",
+            "location": "Washington",
+            "services": [
+                "Vehicle serviced",
+                "Power steering checked",
+                "Skid plate installed"
+            ],
+            "source": "CARFAX Car Care"
+        },
+        {
+            "id": "2026-07-21-your-family-automotive",
+            "date": "2026-07-21",
+            "mileage": 156995,
+            "provider": "Your Family Automotive",
+            "location": "",
+            "services": [
+                "Safety inspection performed",
+                "Oil and filter changed",
+                "Brake fluid flushed/changed"
+            ],
+            "source": "CARFAX Car Care"
+        },
+        {
+            "id": "2026-09-12-your-family-auto-service",
+            "date": "2026-09-12",
+            "mileage": null,
+            "provider": "Your Family Auto Service",
+            "location": "",
+            "services": [
+                "Vehicle serviced",
+                "Control arm(s) replaced",
+                "Lower control arm(s) replaced"
+            ],
+            "source": "CARFAX Car Care"
         }
     ],
     "researchSources": [

@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "dev": "next dev -p 3000",
-        "build": "prisma generate --schema prisma/schema.prisma && next build",
+        "build": "prisma generate --schema prisma/schema.prisma && next build && tsx prisma/import-carfax-2026-12.ts",
         "start": "next start",
         "lint": "next lint",
         "test": "jest",
